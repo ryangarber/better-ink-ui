@@ -107,6 +107,8 @@ describe("render", () => {
     const instance = render(<Rows />, {
       stdout: stdout as never,
       stdin: stdin as never,
+      // Ink draws nothing until unmount where it detects CI, TTY or not.
+      interactive: true,
       alternateScreen: true,
       incrementalRendering: true,
       patchConsole: false,
@@ -125,6 +127,31 @@ describe("render", () => {
     const after = output.slice(erase);
     for (let row = 1; row <= 6; row++) expect(after).toContain(`row ${row} of`);
 
+    instance.unmount();
+  });
+
+  it("leaves the screen alone on resize where Ink is not interactive", async () => {
+    const stdout = createStdout();
+    const stdin = Object.assign(new PassThrough(), {
+      isTTY: true,
+      setRawMode: () => {},
+      ref: () => {},
+      unref: () => {}
+    });
+    const instance = render(<Rows />, {
+      stdout: stdout as never,
+      stdin: stdin as never,
+      interactive: false,
+      alternateScreen: true,
+      patchConsole: false,
+      exitOnCtrlC: false
+    });
+
+    stdout.resize(40, 8);
+    process.emit("SIGWINCH");
+    await tick();
+
+    expect(stdout.writes.join("")).not.toContain(HOME_AND_ERASE);
     instance.unmount();
   });
 });
