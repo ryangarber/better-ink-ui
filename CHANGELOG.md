@@ -1,3 +1,14 @@
+## v0.1.3 (2026-11-29)
+
+### Features
+
+- popover ([5f43f06](https://github.com/ryangarber/better-ink-ui/commit/5f43f06ae8a6c9444542723243b372fe0003df5b))
+- fix for ink resize screen corruption ([5f43f06](https://github.com/ryangarber/better-ink-ui/commit/5f43f06ae8a6c9444542723243b372fe0003df5b))
+
+### Other
+
+- ensure ink interactive mode in ci ([ab7d049](https://github.com/ryangarber/better-ink-ui/commit/ab7d04924a2e281b8a9bd82657b6329b3d7072c7))
+
 ## v0.1.2 (2026-11-23)
 
 ### Features
