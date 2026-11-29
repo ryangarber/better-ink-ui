@@ -1,3 +1,10 @@
+## v0.1.4 (2026-11-29)
+
+### Other
+
+- give each component namespaced exports ([6d25998](https://github.com/ryangarber/better-ink-ui/commit/6d259985c89e902885dd8b31ec1b0ce6cf910cbd))
+- improve popover example ([6d25998](https://github.com/ryangarber/better-ink-ui/commit/6d259985c89e902885dd8b31ec1b0ce6cf910cbd))
+
 ## v0.1.3 (2026-11-29)
 
 ### Features
