@@ -99,6 +99,8 @@ export function ThemeProvider({
   return <ThemeContext value={value}>{children}</ThemeContext>;
 }
 
+export const Theme = { Provider: ThemeProvider };
+
 export const useTheme = () => useContext(ThemeContext);
 
 /** A color as Ink draws it. */

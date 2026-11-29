@@ -2,6 +2,7 @@ import { Text as InkText, type TextProps as InkTextProps } from "ink";
 import { createContext, useContext, useMemo } from "react";
 import type { Color } from "../theme/color.ts";
 import { useColor, useTheme } from "../theme/ThemeProvider.tsx";
+import { Span } from "./Span.tsx";
 
 /** The text styles a `<Box>` or `<Text>` hands down to every `<Text>` inside it. */
 export interface TextStyle {
@@ -102,3 +103,5 @@ export function Text({
     </TextStyleContext>
   );
 }
+
+Text.Span = Span;

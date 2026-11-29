@@ -1,5 +1,6 @@
 export {
   defaultFocusManager,
+  Focus,
   FocusProvider,
   FocusScope,
   type FocusState,
@@ -87,10 +88,17 @@ export {
 } from "./scroll/ScrollView.tsx";
 export { useScrollSticky } from "./scroll/useScrollSticky.ts";
 export { useWheel, WheelContext, type WheelHandler, type WheelResult } from "./scroll/useWheel.ts";
-export { ClipboardProvider, type CopyText, osc52, useClipboard } from "./selection/clipboard.tsx";
+export {
+  Clipboard,
+  ClipboardProvider,
+  type CopyText,
+  osc52,
+  useClipboard
+} from "./selection/clipboard.tsx";
 export {
   Selectable,
   type SelectableProps,
+  Selection,
   type SelectionMenu,
   SelectionMenuContext,
   type SelectionMenuProps,
@@ -128,7 +136,7 @@ export { useUndo } from "./textarea/useUndo.ts";
 export { blendColors, type Color, parseColor, type Rgba, resolveColor } from "./theme/color.ts";
 export {
   defaultTheme,
-  type Theme,
+  Theme,
   type ThemeColors,
   ThemeProvider,
   useColor,

@@ -1,16 +1,11 @@
 import { useState } from "react";
 import { describe, expect, it } from "vitest";
+import { Focus, type FocusTargetProps, useFocusContext } from "../index.ts";
 import { Pressable } from "../input/Pressable.tsx";
 import { Box } from "../layout/Box.tsx";
 import { Text } from "../layout/Text.tsx";
 import { mouse, render } from "../testing/index.tsx";
-import {
-  FocusProvider,
-  FocusScope,
-  FocusTarget,
-  type FocusTargetProps,
-  useFocusContext
-} from "./Focus.tsx";
+import { FocusProvider } from "./Focus.tsx";
 import { FocusManager } from "./FocusManager.ts";
 
 const TAB = "\t";
@@ -19,10 +14,10 @@ const SHIFT_TAB = "\x1b[Z";
 /** A target drawing its id, marked while it has the focus. */
 function Field(props: FocusTargetProps & { id: string }) {
   return (
-    <FocusTarget {...props}>
+    <Focus.Target {...props}>
       <Label id={props.id} />
       {props.children}
-    </FocusTarget>
+    </Focus.Target>
   );
 }
 
@@ -33,7 +28,7 @@ function Label({ id }: { id: string }) {
 
 const setup = (tree: React.ReactNode) => {
   const manager = new FocusManager();
-  const screen = render(<FocusProvider manager={manager}>{tree}</FocusProvider>, { rows: 10 });
+  const screen = render(<Focus.Provider manager={manager}>{tree}</Focus.Provider>, { rows: 10 });
   return { ...screen, manager };
 };
 
@@ -47,10 +42,10 @@ function Dialog() {
       <Field id="main" sink />
       <Field id="other" />
       {open && (
-        <FocusScope trap autoFocus restoreFocus>
+        <Focus.Scope trap autoFocus restoreFocus>
           <Field id="ok" />
           <Field id="cancel" />
-        </FocusScope>
+        </Focus.Scope>
       )}
     </Box>
   );

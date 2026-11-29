@@ -1,9 +1,10 @@
 import { act, memo, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { Popover, type PopoverProps } from "../index.ts";
 import { Box } from "../layout/Box.tsx";
 import { Text } from "../layout/Text.tsx";
 import { cleanup, mouse, render } from "../testing/index.tsx";
-import { Popover, type PopoverProps, PopoverProvider } from "./Popover.tsx";
+import { PopoverProvider } from "./Popover.tsx";
 
 afterEach(cleanup);
 
@@ -21,7 +22,7 @@ function Screen({
 }: Partial<PopoverProps> & { rows?: number; top?: number }) {
   return (
     <Box height={rows} width={40} flexDirection="column">
-      <PopoverProvider>
+      <Popover.Provider>
         <Box marginTop={top} marginLeft={4}>
           <Popover content={<Text>card</Text>} {...props}>
             {({ isOpen, isPinned }) => (
@@ -30,7 +31,7 @@ function Screen({
           </Popover>
         </Box>
         <Text>elsewhere</Text>
-      </PopoverProvider>
+      </Popover.Provider>
     </Box>
   );
 }

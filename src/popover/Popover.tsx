@@ -353,9 +353,7 @@ export function Popover({
 
   if (!store && !warned) {
     warned = true;
-    console.warn(
-      "[better-ink-ui] A <Popover> is drawn by a <PopoverProvider>, and none is above it."
-    );
+    console.warn("[better-ink-ui] A <Popover> needs a <Popover.Provider> above it.");
   }
 
   const [hovered, setHovered] = useState(false);
@@ -459,3 +457,5 @@ export function Popover({
     </Box>
   );
 }
+
+Popover.Provider = PopoverProvider;

@@ -19,6 +19,8 @@ export function ClipboardProvider({ copy, children }: { copy: CopyText; children
   return <ClipboardContext value={copy}>{children}</ClipboardContext>;
 }
 
+export const Clipboard = { Provider: ClipboardProvider };
+
 /** Copies text to the clipboard: the provider's way, or OSC 52. */
 export const useClipboard = (): CopyText => {
   const provided = useContext(ClipboardContext);

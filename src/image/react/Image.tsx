@@ -15,7 +15,7 @@ import { placeholderLines } from "../core/kitty.ts";
 import { fitCells } from "../core/layout.ts";
 import { sourceKey } from "../core/source.ts";
 import type { ImageMeta, ImageSource } from "../core/types.ts";
-import { useImageClient } from "./ImageProvider.tsx";
+import { ImageProvider, useImageClient } from "./ImageProvider.tsx";
 
 /** What a fallback link points to. */
 export type ImageLink = {
@@ -212,3 +212,5 @@ function FileLink({
   if (!hyperlinks) return <Text>{path}</Text>;
   return <Text>{hyperlink(url, `[image: ${alt || basename(path)}]`)}</Text>;
 }
+
+Image.Provider = ImageProvider;

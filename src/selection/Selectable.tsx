@@ -306,3 +306,5 @@ export function Unselectable(props: BoxProps) {
   const ref = useMergedRef(TextLayoutUtils.ignore, props.ref);
   return <Box {...props} ref={ref} />;
 }
+
+export const Selection = { Selectable, Unselectable };

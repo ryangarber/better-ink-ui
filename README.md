@@ -1,36 +1,27 @@
 # better-ink-ui
 
 Generic, fast UI primitives for [Ink](https://github.com/vadimdemedes/ink): themed `Box` and `Text` that pass their
-styles down, the mouse, virtualized scroll views, text selection, a multiline text area, focus management, and images
-drawn off the main thread.
+styles down, the mouse, virtualized scroll views, text selection, a multiline text area, focus management, popovers,
+and images drawn off the main thread.
 
 ```tsx
-import {
-  Box,
-  FocusProvider,
-  FocusTarget,
-  render,
-  ScrollView,
-  Selectable,
-  Text,
-  Textarea
-} from "better-ink-ui";
+import { Focus, render, ScrollView, Selection, Text } from "better-ink-ui";
 
 render(
-  <FocusProvider>
-    <FocusTarget id="log" border flexGrow={1}>
-      <Selectable flexGrow={1}>
+  <Focus.Provider>
+    <Focus.Target id="log" border flexGrow={1}>
+      <Selection.Selectable flexGrow={1}>
         <ScrollView flexGrow={1} stickToBottom>
           {lines.map((line) => (
             <Text key={line.id}>{line.text}</Text>
           ))}
         </ScrollView>
-      </Selectable>
-    </FocusTarget>
-    <FocusTarget id="editor" sink border>
+      </Selection.Selectable>
+    </Focus.Target>
+    <Focus.Target id="editor" sink border>
       <Editor />
-    </FocusTarget>
-  </FocusProvider>
+    </Focus.Target>
+  </Focus.Provider>
 );
 ```
 
@@ -47,7 +38,7 @@ releases, and delivers each key on its own tick, so React commits one edit befor
 | `useMouseInput({ onClick, onDrag, … })`          | Presses, drags and hovers on elements, via `mouseRef`. Only what is visible takes the mouse. Presses reach the topmost element first, and `stopPropagation()` keeps them there. A drag follows the pointer out until release |
 | `useMouseLayer(ref)`                             | Makes an overlay: where it is drawn, nothing beneath takes the mouse                                                                                                                                                         |
 | `Pressable`                                      | A pressable box. Children may be `({ isHovered, isPressed }) => …`                                                                                                                                                           |
-| `getBounds`, `getVisibleBounds`, `getTextBounds` | Where an element (or an inline `<Span>`) is on screen, in mouse coordinates                                                                                                                                                  |
+| `getBounds`, `getVisibleBounds`, `getTextBounds` | Where an element (or an inline `<Text.Span>`) is on screen, in mouse coordinates                                                                                                                                             |
 
 While an event is dispatched, element bounds are measured once and shared, so a screen full of buttons doesn't walk
 the tree once per button.
@@ -61,13 +52,13 @@ renders inline instead of throwing. Inherited styles are memoized by value, so t
 does.
 
 ```tsx
-<ThemeProvider
+<Theme.Provider
   theme={{ colors: { accent: "#7aa2f7", glass: "rgba(122,162,247,.25)" }, background: "#1a1b26" }}
 >
   <Box color="accent" bold border>
     <Text>accent, bold</Text>
   </Box>
-</ThemeProvider>;
+</Theme.Provider>;
 ```
 
 The library draws its own parts in the `text`, `border`, `scrollbar`, `scrollbarActive`, `selection`,
@@ -91,15 +82,15 @@ height it was last measured at, so a list of thousands costs about what fills th
 
 ## Selectable and useSelection
 
-`<Selectable>` makes whatever is drawn inside it selectable, reading it back off the screen as laid out: wrapped lines,
+`<Selection.Selectable>` makes whatever is drawn inside it selectable, reading it back off the screen as laid out: wrapped lines,
 scrolled views, table cells. You can drag (a word at a time after a double click), stretch with Shift and the arrows,
 select all with Ctrl+A and copy with Ctrl+C. Escape or a press elsewhere lets go. Nested selectables join into one run
-of text. Wrap what isn't text (line numbers, buttons) in `<Unselectable>`. `menu` (or `SelectionMenuContext`) draws
+of text. Wrap what isn't text (line numbers, buttons) in `<Selection.Unselectable>`. `menu` (or `SelectionMenuContext`) draws
 buttons over a selection.
 
 `useSelection` is the logic underneath, for anything that draws its own text. Only one selection is held at a time, as
 in a terminal. `useHasSelection()` tells an app whether Ctrl+C should copy or quit. Copying uses OSC 52 by default.
-`<ClipboardProvider copy={…}>` swaps in a native clipboard.
+`<Clipboard.Provider copy={…}>` swaps in a native clipboard.
 
 ## Textarea
 
@@ -123,19 +114,19 @@ other editors.
 ## Focus
 
 ```tsx
-<FocusProvider>
-  <FocusTarget id="editor" sink>
+<Focus.Provider>
+  <Focus.Target id="editor" sink>
     …
-  </FocusTarget>
-  <FocusTarget id="files" order={2}>
+  </Focus.Target>
+  <Focus.Target id="files" order={2}>
     …
-  </FocusTarget>
+  </Focus.Target>
   {open && (
-    <FocusScope trap autoFocus restoreFocus>
-      <FocusTarget id="ok">…</FocusTarget>
-    </FocusScope>
+    <Focus.Scope trap autoFocus restoreFocus>
+      <Focus.Target id="ok">…</Focus.Target>
+    </Focus.Scope>
   )}
-</FocusProvider>;
+</Focus.Provider>;
 ```
 
 - Tab and Shift+Tab cycle tab stops by `order`, then in the order they're drawn. `onTab` lets the focused target keep
@@ -144,38 +135,65 @@ other editors.
   so a target that only moved gets the focus back.
 - `tabStop={false}` targets (a page drawn over the app) are focused by name, or by a press, which focuses the
   innermost target pressed.
-- `FocusScope trap` confines Tab and the focus while it is mounted. `autoFocus` focuses its first stop, and
+- `Focus.Scope trap` confines Tab and the focus while it is mounted. `autoFocus` focuses its first stop, and
   `restoreFocus` puts the focus back when it closes.
 - Inside a target, `useFocusContext().isFocused` tells what it draws whether it has the keys. `useFocusTarget` is the
   hook form, and `useFocusManager` gives `focused`, `focus(id)`, `cycle` and the rest.
 
 ## Popover
 
-```tsx
-<PopoverProvider>
-  <App />
-</PopoverProvider>;
+`Popover` wraps a trigger and draws floating content beside it. Use this library's `render` to enable mouse input, and
+mount `Popover.Provider` inside a box that covers the area where popovers should appear.
 
-<Popover content={<Text>Saved 2 minutes ago</Text>} position="top" align="end">
-  {({ isOpen }) => <Text color={isOpen ? "accent" : undefined}>●</Text>}
-</Popover>;
+```tsx
+import { useWindowSize } from "ink";
+import { Box, Popover, render, Text } from "better-ink-ui";
+
+function App() {
+  const { columns, rows } = useWindowSize();
+
+  return (
+    <Box width={columns} height={rows} padding={1}>
+      <Popover.Provider>
+        <Text>
+          Status:{" "}
+          <Popover content={<Text>Saved 2 minutes ago</Text>}>
+            {({ isOpen }) => <Text bold={isOpen}>Saved</Text>}
+          </Popover>
+        </Text>
+      </Popover.Provider>
+    </Box>
+  );
+}
+
+render(<App />);
 ```
 
-- Opens while the pointer is over the trigger or the popover, is held open by a click on the trigger (and let go
-  by the next), and closes on a press anywhere else. `openOnHover`, `toggleOnClick` and `closeOnClickOutside` turn
-  each off; `open` + `onOpenChange` control it; `disabled` turns it off entirely.
-- `position` is the side preferred. It flips to the opposite one where that has more room, and is pushed back inside
-  `bounds` (screen bounds or an element's ref, by default the provider's area). `align` lines it up along that side,
-  `offset` leaves cells between, and `anchor` places it beside another element than the trigger.
-- It follows its trigger as the layout moves it, from any render, and hides while the trigger is out of view.
-- Inside a `<Text>`, the trigger is inline text. Children may be `({ isOpen, isHovered, isPinned }) => …`, and
-  `content` may be `({ close }) => …`, called only while open.
-- Opening one closes any other, but those it was opened from. A popover is a mouse layer.
-- `contentProps` style its box, drawn in the theme's `popover` background and `popoverBorder` color, with a border
-  and a column of padding either side.
+By default, hovering over the trigger or its popover keeps it open. A left click on the trigger pins it, and the next
+left click unpins it. It can stay open while the pointer is still over it. A press outside both closes it. Each
+provider closes other open popovers when a new one opens, keeping any ancestors of the new popover open. Controlled
+popovers must apply close requests to their own state.
 
-Ink has no portals, so content is drawn by the nearest `PopoverProvider`, over the box it is rendered in, and takes
-its context from there: put the provider inside whatever context popovers need, in a box that fills the screen.
+| Prop                                                  | What it does                                                                                                                                                                  |
+| ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `children`                                            | Trigger content, or a function receiving `{ isOpen, isHovered, isPinned }`. Inside `Text`, the trigger is inline. Elsewhere, it is a box and accepts box props such as `ref`. |
+| `content`                                             | Required overlay content. A function receives `{ close }` and is called only while open.                                                                                      |
+| `position`                                            | Preferred side of the anchor. One of `top`, `bottom` (default), `left` or `right`.                                                                                            |
+| `align`                                               | Alignment along that side. One of `start` (default), `center` or `end`.                                                                                                       |
+| `offset`                                              | Gap between the anchor and the popover in cells. Defaults to `0`.                                                                                                             |
+| `bounds`                                              | Screen bounds as `{ x, y, width, height }`, or a ref to a bounding element. Defaults to the provider's area.                                                                  |
+| `anchor`                                              | Ref to another element to position against. The trigger still handles pointer input.                                                                                          |
+| `openOnHover`, `toggleOnClick`, `closeOnClickOutside` | Enable each pointer behavior independently. All default to `true`.                                                                                                            |
+| `open`, `onOpenChange`                                | Pass `open` to control visibility and update it in response to requests from `onOpenChange`.                                                                                  |
+| `disabled`                                            | Hides the popover and disables its pointer input. Defaults to `false`.                                                                                                        |
+| `contentProps`                                        | Props for the overlay box. It defaults to a border, one column of padding on either side, and the theme's `popover` and `popoverBorder` colors when set.                      |
+
+When the preferred side lacks space, the popover flips if the opposite side has more room. It adjusts to its bounds
+and follows its anchor after scroll, layout changes and resize. The overlay hides while its anchor is out of view.
+It blocks hit-tested mouse input to elements beneath it.
+
+The nearest provider renders the overlay at its own position in the tree, so the content receives context from the
+provider's location. Wrap the provider in any context the content needs, such as `Theme.Provider`.
 
 ## Testing
 
@@ -202,15 +220,15 @@ Images for Ink that never block the render loop.
 
 ```tsx
 import { render } from "ink";
-import { detectTerminal, Image, ImageProvider } from "better-ink-ui";
+import { detectTerminal, Image } from "better-ink-ui";
 
 // before render(): detection reads stdin, which Ink takes over
 const capabilities = await detectTerminal();
 
 render(
-  <ImageProvider capabilities={capabilities}>
+  <Image.Provider capabilities={capabilities}>
     <Image src="./photo.jpg" width={40} alt="a photo" />
-  </ImageProvider>
+  </Image.Provider>
 );
 ```
 
@@ -240,7 +258,7 @@ By default the worker loads from `worker.mjs` beside the main module. A bundled 
 `bun build --compile`, should build `better-ink-ui/worker` as its own entrypoint and start it:
 
 ```ts
-<ImageProvider capabilities={capabilities} worker={() => new Worker(new URL("./image-worker.js", import.meta.url))}>
+<Image.Provider capabilities={capabilities} worker={() => new Worker(new URL("./image-worker.js", import.meta.url))}>
 ```
 
 ### Limits

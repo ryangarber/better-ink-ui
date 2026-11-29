@@ -205,3 +205,10 @@ export function FocusScope({
 
   return <FocusScopeContext value={scope}>{children}</FocusScopeContext>;
 }
+
+/** Components for providing, receiving and scoping keyboard focus. */
+export const Focus = {
+  Provider: FocusProvider,
+  Target: FocusTarget,
+  Scope: FocusScope
+};
