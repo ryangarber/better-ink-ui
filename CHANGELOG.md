@@ -1,3 +1,9 @@
+## v0.1.5 (2026-12-22)
+
+### Features
+
+- textarea completion and history ([5280ee3](https://github.com/ryangarber/better-ink-ui/commit/5280ee3591bc97023d9ab470e94a7e7ee4ebc942))
+
 ## v0.1.4 (2026-11-29)
 
 ### Other
