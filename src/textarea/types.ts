@@ -79,3 +79,62 @@ export interface TextareaEdit {
   value: string;
   selection: TextSelection;
 }
+
+/** What a text area can be asked to do from outside, through its `handle`. */
+export interface TextareaHandle {
+  /**
+   * Makes an edit whole, as one returned from `onKey` is: handed on through `onChange`, and undone
+   * and redone like any other. For edits that come in their own time, like a completion.
+   */
+  edit: (edit: TextareaEdit) => void;
+}
+
+/** A way to finish the text at the cursor, offered by a {@link TextareaCompleter}. */
+export interface TextareaCompletionItem {
+  /** What the range completed is written over with. */
+  value: string;
+  /** How it is listed. @default value */
+  label?: string;
+  /** A note listed beside it: a kind, a description. */
+  detail?: string;
+  /**
+   * Written after `value` once it is the completion taken, ending it: a space after a word, a
+   * closing quote. Not written while completions are only stepped through.
+   */
+  suffix?: string;
+  /**
+   * Whether it is a step towards a completion rather than one, as a directory is towards a file:
+   * taken from a list, it is completed again at once from where it leaves the cursor.
+   */
+  isPartial?: boolean;
+}
+
+/** What a {@link TextareaCompleter} offers: the range of the value completed, and its completions. */
+export interface TextareaCompletions {
+  start: number;
+  end: number;
+  items: readonly TextareaCompletionItem[];
+}
+
+export interface TextareaCompletionContext {
+  value: string;
+  /** The cursor, as an offset into `value`. */
+  offset: number;
+  /** Aborted once the value moves on and the answer would come too late. */
+  signal: AbortSignal;
+  /**
+   * Why it was asked: on Tab, or to narrow a list already open as the text under it changes —
+   * where a completer may answer from what it already read.
+   */
+  reason: "complete" | "refine";
+}
+
+/** Works out the completions for the text at the cursor, at once or in time. Null for none. */
+export type TextareaCompleter = (
+  context: TextareaCompletionContext
+) => TextareaCompletions | null | undefined | Promise<TextareaCompletions | null | undefined>;
+
+/** The completions listed, and the one stepped onto, if any. */
+export interface TextareaCompletionMenu extends TextareaCompletions {
+  selected: number | null;
+}

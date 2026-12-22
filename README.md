@@ -108,8 +108,58 @@ it), and Home/End.
 - An edit only re-wraps the lines it touched, and cursor movement finds grapheme boundaries locally, so very large
   values stay responsive.
 
+- `handle` takes a `TextareaHandle` whose `edit({ value, selection })` makes an edit from outside — one that arrives
+  later, like a completion — undone and redone with the rest.
+
 `TextareaUtils` (wrapping, positions, painting, words, atoms), `useUndo` and `useCursorBlink` are exported for building
 other editors.
+
+### History
+
+`useTextareaHistory({ entries })` steps through states you store, oldest first, the way a shell steps through its
+history. A state can be anything: the value, the value and its cursor, or a document with what its atoms stand for.
+`back(current, filter?)` and `forward(current, filter?)` return the state to show, or `undefined` when there is none.
+The first step back puts `current` by as the draft, and `forward` hands it back past the newest. An entry edited after
+it is recalled keeps the edit until the recall ends, which happens on `reset()` or when `entries` changes. A `filter`
+limits which entries are stepped through (commands apart from messages, say). `pushHistory(entries, entry, { max,
+isEqual })` stores a new entry, skipping it when it repeats the newest.
+
+```tsx
+const history = useTextareaHistory({ entries: sent });
+<Textarea
+  onKey={(input, key) => {
+    if (!key.ctrl || !(key.upArrow || key.downArrow)) return;
+    const state = key.upArrow ? history.back(value) : history.forward(value);
+    if (state !== undefined) setValue(state);
+    return true;
+  }}
+/>;
+```
+
+### Completion
+
+`useTextareaCompletion({ value, offset, complete, onEdit })` is Tab completion as a shell does it. A completer returns
+`{ start, end, items }` (each item has `value`, plus optional `label`, `detail`, `suffix` and `isPartial`), either
+immediately or as a promise. An answer that arrives after the value has changed is dropped.
+
+- Tab writes in the only completion (with its `suffix`, such as a space or closing quote). When there are several, it
+  writes the prefix they all share and opens `menu`.
+- While the menu is open, Tab and Shift+Tab step through it, writing each item in. Enter takes the one stepped onto,
+  and Escape closes the menu.
+- The menu narrows as the word under it is typed, and closes once the cursor leaves that word. Taking an `isPartial`
+  item, such as a directory, lists what comes after it.
+- `handleKey` goes in `onKey`. `select`, `accept` and `dismiss` drive a list you draw yourself from `menu`.
+
+```tsx
+const handle = useRef<TextareaHandle>(null);
+const completion = useTextareaCompletion({
+  value,
+  offset,
+  complete: async ({ value, offset, signal }) => ({ start, end: offset, items: await find(…) }),
+  onEdit: (edit) => handle.current?.edit(edit)
+});
+<Textarea handle={handle} onKey={completion.handleKey} … />;
+```
 
 ## Focus
 

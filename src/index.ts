@@ -121,8 +121,14 @@ export {
 } from "./textarea/TextareaUtils.ts";
 export type {
   TextareaAtom,
+  TextareaCompleter,
+  TextareaCompletionContext,
+  TextareaCompletionItem,
+  TextareaCompletionMenu,
+  TextareaCompletions,
   TextareaCursor,
   TextareaEdit,
+  TextareaHandle,
   TextareaLabel,
   TextareaLabels,
   TextareaRange,
@@ -132,6 +138,17 @@ export type {
   TextSelection
 } from "./textarea/types.ts";
 export { useCursorBlink } from "./textarea/useCursorBlink.ts";
+export {
+  type TextareaCompletion,
+  type TextareaCompletionOptions,
+  useTextareaCompletion
+} from "./textarea/useTextareaCompletion.ts";
+export {
+  pushHistory,
+  type TextareaHistory,
+  type TextareaHistoryFilter,
+  useTextareaHistory
+} from "./textarea/useTextareaHistory.ts";
 export { useUndo } from "./textarea/useUndo.ts";
 export { blendColors, type Color, parseColor, type Rgba, resolveColor } from "./theme/color.ts";
 export {

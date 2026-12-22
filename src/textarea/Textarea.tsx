@@ -8,7 +8,7 @@ import {
   useStdout,
   useWindowSize
 } from "ink";
-import { type ReactNode, type Ref, useMemo, useRef, useState } from "react";
+import { type ReactNode, type Ref, useImperativeHandle, useMemo, useRef, useState } from "react";
 import { contains, getVisibleBounds } from "../input/geometry.ts";
 import { useMouseInput } from "../input/useMouseInput.ts";
 import { Box } from "../layout/Box.tsx";
@@ -28,6 +28,7 @@ import type {
   TextareaAtom,
   TextareaCursor,
   TextareaEdit,
+  TextareaHandle,
   TextareaLabels,
   TextareaRow,
   TextareaStyle,
@@ -105,6 +106,8 @@ export interface TextareaProps {
   /** Rows a turn of the wheel scrolls. @default 1 */
   wheelStep?: number;
   ref?: Ref<DOMElement>;
+  /** Edits made from outside, undone and redone with the rest: see {@link TextareaHandle}. */
+  handle?: Ref<TextareaHandle>;
 }
 
 /**
@@ -133,7 +136,8 @@ export function Textarea({
   maxRows,
   cursorBlink = true,
   wheelStep = 1,
-  ref
+  ref,
+  handle
 }: TextareaProps) {
   const theme = useTheme();
   const { rows: terminalRows } = useWindowSize();
@@ -244,6 +248,8 @@ export function Textarea({
     setSelection(anchor === focused ? null : selected);
     if (next !== value) onChange(next);
   };
+
+  useImperativeHandle(handle, () => ({ edit }));
 
   /** Takes a range out of the value. */
   const remove = ([start, end]: [start: number, end: number], isWhole = false) => {
